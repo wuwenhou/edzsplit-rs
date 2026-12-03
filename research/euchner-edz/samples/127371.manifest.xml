@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest version="2.0">
+  <packages>
+    <package type="part" key="127371" name="127371">
+      <items>
+        <item type="partxml" name="part" locator="127371.part.xml"/>
+        <item type="macro" name="groupsymbolmacro" locator="EUC\MGB\MGB_PNA_R_127485.ema"/>
+        <item type="document" name="externalDocument1" locator="EUC\MGB\127371.pdf"/>
+        <item type="partxml" name="manufacturer" locator="Euchner.manufacturer.xml"/>
+      </items>
+    </package>
+  </packages>
+</manifest>
