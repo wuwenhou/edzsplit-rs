@@ -12,6 +12,7 @@ pub enum ClosureMode {
     None,
     Related,
     Full,
+    Exact,
 }
 
 impl ClosureMode {
@@ -20,6 +21,7 @@ impl ClosureMode {
             "none" => Ok(Self::None),
             "related" => Ok(Self::Related),
             "full" => Ok(Self::Full),
+            "exact" => Ok(Self::Exact),
             other => Err(crate::error::AppError::usage(format!(
                 "Unknown closure mode: {other}"
             ))),
@@ -31,6 +33,7 @@ impl ClosureMode {
             Self::None => "None",
             Self::Related => "Related",
             Self::Full => "Full",
+            Self::Exact => "Exact",
         }
     }
 }
@@ -93,6 +96,8 @@ pub struct DependencyGraph<'a> {
 pub struct ClosureResult {
     pub packages: Vec<usize>,
     pub items: Vec<(usize, usize)>,
+    pub warnings: Vec<String>,
+    pub errors: Vec<String>,
 }
 
 impl<'a> DependencyGraph<'a> {
@@ -298,6 +303,9 @@ impl<'a> DependencyGraph<'a> {
         strict_part: bool,
         payloads: &dyn PayloadProvider,
     ) -> ClosureResult {
+        if mode == ClosureMode::Exact {
+            return crate::exact::compute(self.model, self.index, seed, payloads, &self.packages_by_key);
+        }
         let mut result = ClosureResult::default();
         let mut visited: HashSet<String> = HashSet::new();
         let mut queue: VecDeque<String> = VecDeque::new();

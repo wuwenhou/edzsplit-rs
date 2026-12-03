@@ -3,6 +3,7 @@ mod cli;
 mod commands;
 mod error;
 mod event;
+mod exact;
 mod graph;
 mod model;
 mod payload;

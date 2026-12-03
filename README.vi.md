@@ -162,3 +162,11 @@ Mỗi lần chạy in các sự kiện JSONL ra stdout (pipe vào file để là
 ## License
 
 MIT — xem [LICENSE](LICENSE).
+
+
+### Chế độ thử nghiệm: đóng gói đúng quan hệ có hướng
+
+```bash
+edzsplit split ABB.edz --out output-exact --closure exact --verify-deep
+```
+Chế độ exact chỉ theo khóa package đúng loại, accessoryposition (1=part, 13=accessorylist), accessorylistposition, placement, construction và terminal; không tìm theo tiền tố hoặc đảo ngược danh mục. Variant được kiểm tra nếu có chỉ định. Không suy đoán mã ACCESSORYID. Thiếu hoặc trùng đích, sai XML, thiếu tài nguyên được khai báo: không xuất Part đó. Không dùng chung với --strict-part, --resume, --no-verify. Không thay đổi mặc định full. Dùng thư mục mới. Chưa kiểm chứng import EPLAN.

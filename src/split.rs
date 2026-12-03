@@ -148,6 +148,9 @@ struct PartOutcome {
 }
 
 pub fn run(options: &SplitOptions) -> Result<SplitReport> {
+    if options.closure == ClosureMode::Exact && (options.strict_part || options.resume || !options.verify_structural) {
+        return Err(AppError::usage("--closure exact requires verification and a fresh output; incompatible with --strict-part, --resume, --no-verify"));
+    }
     if !options.archive.is_file() {
         return Err(AppError::message(format!(
             "Input archive not found: {}",
@@ -216,6 +219,9 @@ fn run_inner(
     );
 
     let members: Vec<Member> = source.members().to_vec();
+    if options.closure == ClosureMode::Exact {
+        crate::exact::validate_members(&members)?;
+    }
     let index = ArchiveIndex::new(members.clone());
     events.write(
         "archive.listed",
@@ -277,6 +283,18 @@ fn run_inner(
     }
 
     let selected = dedupe_selected(&model, selected, &events, &mut report.warnings);
+    if options.closure == ClosureMode::Exact {
+        let mut names = HashSet::new();
+        for &i in &selected {
+            let name = format!("{}.edz", sanitize_file_name(&model.packages[i].key));
+            if !names.insert(name.to_lowercase()) {
+                return Err(AppError::message(format!("Exact output name collision: {name}")));
+            }
+            if !options.dry_run && out_dir.join(&name).symlink_metadata().is_ok() {
+                return Err(AppError::message(format!("Exact output already exists: {name}")));
+            }
+        }
+    }
     report.parts_planned = selected.len();
 
     if !options.dry_run
@@ -450,6 +468,9 @@ fn split_one(
         let closure =
             graph.compute_closure(part_index, options.closure, options.strict_part, payloads);
 
+        if !closure.errors.is_empty() {
+            return Err(AppError::message(format!("Unresolved exact dependencies: {}", closure.errors.join("; "))));
+        }
         let mut seen_items: HashSet<String> = HashSet::new();
         let mut items: Vec<(usize, usize)> = Vec::new();
         for (package_index, item_index) in &closure.items {
@@ -467,7 +488,7 @@ fn split_one(
             }
         }
 
-        let mut warnings: Vec<String> = Vec::new();
+        let mut warnings: Vec<String> = closure.warnings.clone();
         let mut estimated_bytes: u64 = 0;
         for (package_index, item_index) in &items {
             let item = &model.packages[*package_index].items[*item_index];
@@ -519,7 +540,7 @@ fn split_one(
             });
         }
 
-        let fix_refs_auto = options.fix_refs.eq_ignore_ascii_case("auto");
+        let fix_refs_auto = options.closure != ClosureMode::Exact && options.fix_refs.eq_ignore_ascii_case("auto");
         let mut payload_cache: HashMap<String, Arc<Vec<u8>>> = HashMap::new();
         if fix_refs_auto {
             for (package_index, item_index) in &items {
@@ -695,7 +716,11 @@ fn split_one(
                 return Err(error);
             }
         };
-        if let Err(error) = std::fs::rename(&tmp_path, &edz_path) {
+        let publication = if options.closure == ClosureMode::Exact {
+            // Hard-link publishes a complete file without replacing an existing destination.
+            std::fs::hard_link(&tmp_path, &edz_path).map(|_| { let _ = std::fs::remove_file(&tmp_path); })
+        } else { std::fs::rename(&tmp_path, &edz_path) };
+        if let Err(error) = publication {
             let _ = std::fs::remove_file(&tmp_path);
             return Err(AppError::from(error));
         }

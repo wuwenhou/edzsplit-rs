@@ -339,7 +339,7 @@ USAGE
       Options:
         --only <p1,p2>          Split only the listed part numbers.
         --from-file <file>      Part numbers to split, one per line ('#' comments).
-        --closure <mode>        none | related | full   (default: full)
+        --closure <mode>        none | related | full | exact   (default: full)
         --fix-refs <mode>       auto | never            (default: auto)
         --verify-structural     Verify each output EDZ (default)
         --verify-deep           Also decode every output entry while verifying
