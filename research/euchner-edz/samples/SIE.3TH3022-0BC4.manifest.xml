@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest version="2.0">
+ <packages>
+  <package type="part" key="SIE.3TH3022-0BC4" name="SIE.3TH3022-0BC4">
+   <items>
+    <item type="partxml" name="part" locator="SIE.3TH3022-0BC4.part.xml" />
+    <item type="gmacro" name="ecabinetmacro" locator="Siemens\3TH\3TH30_textureFile.JPG" />
+    <item type="document" name="externalDocument1" locator="Siemens\3TH\Contactor Relay 3TH30.pdf" />
+    <item type="document" name="externalDocument2" locator="Siemens\3TH\Contactor Relay 3TH30.pdf" />
+    <item type="document" name="externalDocument3" locator="Siemens\3TH\Operating Instructions_3TH30.pdf" />
+    <item type="macro" name="graphicmacro" locator="Siemens\3TH\3TH3_.ema" />
+    <item type="partxml" name="manufacturer" locator="SIE.manufacturer.xml" />
+    <item type="picture" name="picturefile" locator="Siemens\3TH\3TH30.jpg" />
+    <item type="partxml" name="supplier" locator="SIE.manufacturer.xml" />
+    <item type="document" name="externalDocument4" locator="Siemens\3TH\3th30_typetest.pdf" />
+    <item type="document" name="externalDocument5" locator="Siemens\3TH\3TH30_CEcert.pdf" />
+   </items>
+  </package>
+ </packages>
+</manifest>

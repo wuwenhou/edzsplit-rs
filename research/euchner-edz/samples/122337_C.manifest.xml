@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest version="2.0">
+  <packages>
+    <package type="part" key="122337_C" name="122337_C">
+      <items>
+        <item type="partxml" name="part" locator="122337_C.part.xml"/>
+        <item type="macro" name="groupsymbolmacro" locator="EUC\MGB\MGB_PNC_L_123017_C.ema"/>
+        <item type="picture" name="picturefile" locator="EUC\MGB-PN.jpg"/>
+        <item type="document" name="externalDocument1" locator="EUC\MGB\122337_C.pdf"/>
+        <item type="partxml" name="manufacturer" locator="Euchner.manufacturer.xml"/>
+      </items>
+    </package>
+  </packages>
+</manifest>
