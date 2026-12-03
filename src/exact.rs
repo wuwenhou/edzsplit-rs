@@ -277,6 +277,62 @@ mod tests{
         }
     }
     #[test]
+    fn exact_split_end_to_end_and_no_overwrite() {
+        use crate::archive::{Backend, open_archive};
+        use crate::archive::writer::{self, CopyEntry, EntrySource};
+        use crate::graph::ClosureMode;
+        use crate::split::{self, SplitOptions};
+
+        let root=util::create_temp_dir("edzsplit-exact-test").unwrap();
+        let source=root.join("source.edz");
+        let out=root.join("out");
+        let records=[
+            ("part","A",A),("part","B",B),("part","C",C),
+            ("accessorylist","L",LIST),
+            ("accessoryplacement","P",r#"<accessoryplacement P_PART_ACCESSORYPLACEMENT_NAME="P"/>"#),
+            ("construction","D1",r#"<construction P_PART_CONSTRUCTION_NAME="D1"/>"#),
+            ("connectionpoints","T1",r#"<terminal P_PART_TERMINAL_NAME="T1"/>"#),
+            ("connectionpoints","T10",r#"<terminal P_PART_TERMINAL_NAME="T10"/>"#),
+        ];
+        let (manifest,_,_,_)=fixture(&records);
+        let mut entries:Vec<CopyEntry>=manifest.packages.iter().zip(records.iter())
+            .map(|(p,(_,_,xml))| CopyEntry{
+                key:p.items[0].member_path(),
+                size:xml.len() as u64,
+                source:EntrySource::Bytes(Arc::new(xml.as_bytes().to_vec())),
+            }).collect();
+        let xml=manifest.to_xml().unwrap().into_bytes();
+        entries.push(CopyEntry{key:"manifest.xml".into(),size:xml.len() as u64,source:EntrySource::Bytes(Arc::new(xml))});
+        writer::write_copy(&source,&entries,&|_:usize|->Result<Vec<u8>>{Err(fail("unexpected member read"))}).unwrap();
+        let mut opts=SplitOptions::new(source.clone(),out.clone());
+        opts.closure=ClosureMode::Exact;
+        opts.only=vec!["A".into()];
+        opts.verify_deep=true;
+        let report=split::run(&opts).unwrap();
+        assert_eq!(report.parts_written,1,"{:?}",report.failed);
+        let dest=out.join("A.edz");
+        assert!(!out.join("B.edz").exists());
+        let before=util::sha256_file(&dest).unwrap();
+        {
+            let cache=root.join("read");
+            std::fs::create_dir_all(&cache).unwrap();
+            let arc=open_archive(&dest,Backend::Native,&cache,1).unwrap();
+            let mf=arc.members().iter().find(|m|m.path=="manifest.xml").unwrap();
+            let parsed=Manifest::parse_bytes(&arc.read(mf).unwrap()).unwrap();
+            let keys=parsed.packages.iter().map(|p|p.key.as_str()).collect::<HashSet<_>>();
+            assert_eq!(keys,HashSet::from(["A","B","L","P","D1","T1"]));
+            let original=arc.members().iter().find(|m|m.path==manifest.packages[0].items[0].member_path()).unwrap();
+            assert_eq!(arc.read(original).unwrap(),A.as_bytes());
+        }
+        assert!(split::run(&opts).is_err());
+        assert_eq!(util::sha256_file(&dest).unwrap(),before);
+        opts.out_dir=root.join("strict");
+        opts.strict_part=true;
+        assert!(split::run(&opts).is_err());
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
     fn duplicate_members_and_traversal_rejected(){
         assert!(validate_members(&[Member::new("../a",1,false)]).is_err());
         assert!(validate_members(&[Member::new("x/A",1,false),Member::new("x/a",1,false)]).is_err());
