@@ -120,7 +120,7 @@ fn read_record(xml: &str, kind: &str, identity: &str) -> Result<Record> {
             }
             Event::End(_) => { if stack.pop().is_none() {return Err(fail("Unexpected closing tag"));} }
             Event::DocType(_) => return Err(fail("DTD is not allowed in exact dependency XML")),
-            Event::Text(ref e) if stack.is_empty() && !e.as_ref().iter().all(|b| b.is_ascii_whitespace()) =>
+            Event::Text(ref e) if stack.is_empty() && !e.as_ref().chars().all(|b| b.is_ascii_whitespace()) =>
                 return Err(fail("Text outside XML root")),
             Event::Eof => break,
             _ => {}
