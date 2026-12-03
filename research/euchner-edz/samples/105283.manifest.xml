@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest version="2.0">
+  <packages>
+    <package type="part" key="105283" name="105283">
+      <items>
+        <item type="partxml" name="part" locator="105283.part.xml"/>
+        <item type="macro" name="groupsymbolmacro" locator="EUC\MGB\105283\MGB_PN_R_116265.ema"/>
+        <item type="picture" name="picturefile" locator="EUC\178116.jpg"/>
+        <item type="document" name="externalDocument1" locator="EUC\MGB\105283.pdf"/>
+        <item type="partxml" name="manufacturer" locator="Euchner.manufacturer.xml"/>
+      </items>
+    </package>
+  </packages>
+</manifest>
