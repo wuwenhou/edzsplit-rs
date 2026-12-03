@@ -1,0 +1,46 @@
+name: EDZ create research acceptance
+
+on:
+  push:
+    branches: [research/euchner-edz-create]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install independent reader
+        run: sudo apt-get update && sudo apt-get install -y python3-lxml libarchive13t64
+      - name: Synthetic fixture
+        run: /usr/bin/python3 research/euchner-edz/scripts/replay_gate.py --fixture-only
+      - name: Obtain exact public manufacturer corpus
+        run: |
+          curl --fail --location --proto '=https' --proto-redir '=https' --max-time 180 --max-filesize 52891431 --output MGB_PN.zip https://assets2.euchner.de/uploads/MGB_PN.zip
+          echo '0f7136cd544509d129f3817fb2a664960333ac2c74175e50a3b244bba4e9db5a  MGB_PN.zip' | sha256sum --check
+      - name: Replay and verify without publishing vendor assets
+        run: /usr/bin/python3 research/euchner-edz/scripts/replay_gate.py --source MGB_PN.zip --out replay-gate
+      - name: Evidence only
+        if: always()
+        run: |
+          if test -f replay-gate/replay-result.json; then cat replay-gate/replay-result.json; fi
+          if test -f replay-gate/run1.log; then tail -n 20 replay-gate/run1.log; fi
+          if test -f replay-gate/run2.log; then tail -n 20 replay-gate/run2.log; fi
+  regression:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Existing unit tests
+        run: cargo test --locked
+      - name: Existing split selftest
+        run: cargo run --locked --release -- selftest
